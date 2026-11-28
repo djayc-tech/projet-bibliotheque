@@ -18,7 +18,7 @@ const livresSchema = new mongoose.Schema({
     },
     annee:{
         type: Number,
-        required : [true,"Le prix est un champ obligatoire."],
+        required : [true,"L'année est un champ obligatoire."],
         min: 1900
     },
     langue: {
