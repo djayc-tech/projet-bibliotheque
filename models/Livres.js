@@ -21,14 +21,19 @@ const livresSchema = new mongoose.Schema({
         required : [true,"Le prix est un champ obligatoire."],
         min: 1900
     },
-    language: {
+    langue: {
         type: String,
         maxlength: 3,
     },
     disponible: {
         type: Boolean,
         default: true               
-    }
+    },
+    stock:{
+        type: Number,
+        required : [true,"La quantité de stock est un champ obligatoire."],
+        min: 0
+    },
 
 },{timestamps:true});
 
