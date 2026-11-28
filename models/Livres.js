@@ -6,7 +6,7 @@ const livresSchema = new mongoose.Schema({
         required : [true,"Le titre est un champ obligatoire."],
         trim: true
     },
-    auteur:{
+    auteurs:{
         type: String,
         required : [true,"L'auteur est un champ obligatoire."],
         trim: true
@@ -23,7 +23,8 @@ const livresSchema = new mongoose.Schema({
     },
     langue: {
         type: String,
-        maxlength: 3,
+        minlength:2,
+        maxlength: 3
     },
     disponible: {
         type: Boolean,

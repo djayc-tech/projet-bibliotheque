@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de la bibliothèque</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #1d2925;
+            --muted: #6d7872;
+            --paper: #f5f6f1;
+            --surface: #fff;
+            --line: #e2e7e1;
+            --forest: #173a32;
+            --mint: #d7eddf;
+            --coral: #d9664f;
+            --gold: #efc66c;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+        button, input, select { font: inherit; }
+        .layout { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            color: #f5f6f1;
+            background: var(--forest);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; margin: 3px 4px 54px; }
+        .brand-mark {
+            display: grid;
+            width: 60px;
+            aspect-ratio: 1;
+            place-items: center;
+            color: var(--forest);
+            background: var(--gold);
+            border-radius: 12px 12px 12px 3px;
+            font-family: Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+        }
+        .brand-name { font-family: Georgia, serif; font-size: 19px; line-height: 1.1; }
+        .brand-caption { margin-top: 5px; color: #afc5ba; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; }
+        .nav-label { margin: 0 12px 11px; color: #a4b9ae; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+        .nav-list { display: grid; gap: 7px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border: 0;
+            border-radius: 7px;
+            color: #d7e3dc;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { color: #fff; background: #2b5046; }
+        .nav-link.active { box-shadow: inset 3px 0 var(--gold); }
+        .nav-link svg { width: 19px; height: 19px; flex: none; }
+        .sidebar-note { margin: auto 8px 0; padding-top: 30px; color: #a4b9ae; font-size: 12px; line-height: 1.6; }
+        main { min-width: 0; padding: 40px clamp(22px, 5vw, 72px) 60px; }
+        .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 42px; }
+        .eyebrow { margin: 0 0 8px; color: var(--coral); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+        h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+        h1 { font-size: clamp(29px, 4vw, 42px); }
+        .today { color: var(--muted); font-size: 13px; }
+        .panel { display: none; animation: appear 180ms ease-out; }
+        .panel.active { display: block; }
+        @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 21px; }
+        .section-heading h2 { font-size: 26px; }
+        .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+        .count-chip { padding: 8px 11px; border-radius: 5px; color: var(--forest); background: var(--mint); font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .filters { display: flex; gap: 10px; margin-bottom: 14px; }
+        .control {
+            min-height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            outline: none;
+            color: var(--ink);
+            background: var(--surface);
+        }
+        .control:focus { border-color: #5e8a73; box-shadow: 0 0 0 3px #d7eddf; }
+        .search { width: min(100%, 360px); }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+        table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; }
+        th { padding: 13px 16px; color: var(--muted); background: #fafbf8; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; }
+        td { padding: 15px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+        .book-title { font-weight: 700; }
+        .category { color: var(--muted); text-transform: capitalize; }
+        .stock-pill { display: inline-block; padding: 5px 8px; border-radius: 4px; color: #285d43; background: #e5f2e7; font-size: 11px; font-weight: 700; }
+        .stock-pill.out { color: #9c4939; background: #fbe9e3; }
+        .empty-row { padding: 34px 16px; color: var(--muted); text-align: center; }
+        .form-shell { max-width: 760px; padding: clamp(20px, 4vw, 34px); border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 16px; }
+        .field { display: grid; gap: 8px; }
+        .field label { font-size: 12px; font-weight: 700; }
+        .field .control { width: 100%; }
+        .field.full { grid-column: 1 / -1; }
+        .form-actions { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+        .submit-button { min-height: 43px; padding: 0 17px; border: 0; border-radius: 5px; color: #fff; background: var(--coral); font-weight: 700; cursor: pointer; }
+        .submit-button:hover { background: #bd513d; }
+        .submit-button:disabled { opacity: .65; cursor: wait; }
+        .form-message { margin: 0; font-size: 13px; }
+        .form-message.error { color: #a43e2d; }
+        .form-message.success { color: #286344; }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { padding: 16px 18px; }
+            .brand { margin: 0 2px 16px; }
+            .nav-label, .sidebar-note { display: none; }
+            .nav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .nav-link { justify-content: center; min-height: 42px; padding: 0 8px; font-size: 13px; }
+            main { padding: 27px 18px 42px; }
+            .topline { margin-bottom: 31px; }
+            .today { display: none; }
+        }
+        @media (max-width: 480px) {
+            .filters { flex-direction: column; }
+            .search { width: 100%; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .section-heading { align-items: start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">BJC</div>
+                <div>
+                    <div class="brand-name">BiblioJesshris</div>
+                    <div class="brand-caption">Espace bibliothécaire</div>
+                </div>
+            </div>
+            <p class="nav-label">Gestion</p>
+            <nav class="nav-list" aria-label="Navigation principale">
+                <button class="nav-link active" type="button" data-panel="inventaire" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h8"/></svg>
+                    Voir l’inventaire
+                </button>
+                <button class="nav-link" type="button" data-panel="ajout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+                    Ajouter un livre
+                </button>
+            </nav>
+            <p class="sidebar-note">Une bibliothèque vivante commence par un inventaire bien tenu.</p>
+        </aside>
+
+        <main>
+            <header class="topline">
+                <div>
+                    <p class="eyebrow">Bibliothèque · Gestion du fonds</p>
+                    <h1>Bonjour, <%= nom %> </h1>
+                </div>
+                <p class="today">Votre espace de gestion</p>
+            </header>
+
+            <section class="panel active" id="panel-inventaire" aria-labelledby="inventory-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="inventory-title">Inventaire des livres</h2>
+                        <p>Consultez et filtrez les ouvrages en stock.</p>
+                    </div>
+                    <span class="count-chip" id="books-count"><%= livres.length %> ouvrage<%= livres.length === 1 ? '' : 's' %></span>
+                </div>
+                <div class="filters">
+                    <input class="control search" id="search-books" type="search" placeholder="Rechercher un titre ou un auteur…" aria-label="Rechercher un titre ou un auteur">
+                    <select class="control" id="filter-category" aria-label="Filtrer par catégorie">
+                        <option value="">Toutes les catégories</option>
+                        <option value="roman">Roman</option>
+                        <option value="informatique">Informatique</option>
+                        <option value="sciences">Sciences</option>
+                        <option value="histoire">Histoire</option>
+                    </select>
+                    <select class="control" id="filter-dispo" aria-label="Filtrer par disponibilité">
+                        <option value="">Toutes les disponibilité</option>
+                        <option value="true">Disponible</option>
+                        <option value="false">Indisponible</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>disponibilité</th><th>Stock</th></tr>
+                        </thead>
+                        <tbody id="books-table">
+                            <% livres.forEach((livre) => { %>
+                                <tr class="book-row" data-title="<%= livre.titre.toLowerCase() %>" data-author="<%= livre.auteurs.toLowerCase() %>" data-category="<%= livre.categorie %>">
+                                    <td class="book-title"><%= livre.titre %></td>
+                                    <td><%= livre.auteurs %></td>
+                                    <td class="category"><%= livre.categorie %></td>
+                                    <td><%= livre.annee %></td>
+                                    <td><%= livre.disponible %></td>
+                                    <td><span class="stock-pill <%= livre.stock === 0 ? 'out' : '' %>"><%= livre.stock === 0 ? 'Épuisé' : `${livre.stock} ex.` %></span></td>
+                                </tr>
+                            <% }); %>
+                            <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="5">Aucun livre ne correspond à votre recherche.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="panel-ajout" aria-labelledby="add-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="add-title">Ajouter un livre</h2>
+                        <p>Enregistrez un nouvel ouvrage dans votre inventaire.</p>
+                    </div>
+                </div>
+                <div class="form-shell">
+                    <form id="add-book-form">
+                        <div class="form-grid">
+                            <div class="field full">
+                                <label for="titre">Titre</label>
+                                <input class="control" id="titre" name="titre" type="text" maxlength="160" required>
+                            </div>
+                            <div class="field">
+                                <label for="auteur">Auteur</label>
+                                <input class="control" id="auteur" name="auteur" type="text" maxlength="120" required>
+                            </div>
+                            <div class="field">
+                                <label for="categorie">Catégorie</label>
+                                <select class="control" id="categorie" name="categorie" required>
+                                    <option value="" disabled selected>Choisir une catégorie</option>
+                                    <option value="roman">Roman</option>
+                                    <option value="informatique">Informatique</option>
+                                    <option value="sciences">Sciences</option>
+                                    <option value="histoire">Histoire</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="annee">Année de publication</label>
+                                <input class="control" id="annee" name="annee" type="number" min="1900" max="<%= new Date().getFullYear() %>" required>
+                            </div>
+                            <div class="field">
+                                <label for="stock">Quantité en stock</label>
+                                <input class="control" id="stock" name="stock" type="number" min="0" value="1" required>
+                            </div>
+                            <div class="field">
+                                <label for="langue">Langue (code à 3 lettres, facultatif)</label>
+                                <input class="control" id="langue" name="langue" type="text" maxlength="3" placeholder="fra">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="submit-button" id="submit-book" type="submit">Ajouter à l’inventaire</button>
+                            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const navButtons = document.querySelectorAll('.nav-link');
+        const panels = document.querySelectorAll('.panel');
+        const searchInput = document.getElementById('search-books');
+        const categoryFilter = document.getElementById('filter-category');
+        const booksTable = document.getElementById('books-table');
+        const emptyRow = document.getElementById('empty-row');
+        const booksCount = document.getElementById('books-count');
+        const addForm = document.getElementById('add-book-form');
+        const formMessage = document.getElementById('form-message');
+        const submitButton = document.getElementById('submit-book');
+
+        navButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                navButtons.forEach((item) => {
+                    item.classList.remove('active');
+                    item.removeAttribute('aria-current');
+                });
+                panels.forEach((panel) => panel.classList.remove('active'));
+                button.classList.add('active');
+                button.setAttribute('aria-current', 'page');
+                document.getElementById(`panel-${button.dataset.panel}`).classList.add('active');
+            });
+        });
+
+        function filterBooks() {
+            const query = searchInput.value.trim().toLocaleLowerCase('fr');
+            const category = categoryFilter.value;
+            let visible = 0;
+            booksTable.querySelectorAll('.book-row').forEach((row) => {
+                const matchesText = `${row.dataset.title} ${row.dataset.author}`.includes(query);
+                const matchesCategory = !category || row.dataset.category === category;
+                row.hidden = !(matchesText && matchesCategory);
+                if (!row.hidden) visible += 1;
+            });
+            emptyRow.hidden = visible > 0;
+            emptyRow.querySelector('td').textContent = visible
+                ? ''
+                : 'Aucun livre ne correspond à votre recherche.';
+        }
+
+        searchInput.addEventListener('input', filterBooks);
+        categoryFilter.addEventListener('change', filterBooks);
+
+        function createBookRow(book) {
+            const row = document.createElement('tr');
+            row.className = 'book-row';
+            row.dataset.title = book.titre.toLocaleLowerCase('fr');
+            row.dataset.author = book.auteur.toLocaleLowerCase('fr');
+            row.dataset.category = book.categorie;
+            [book.titre, book.auteur, book.categorie, book.annee].forEach((value, index) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                if (index === 0) cell.className = 'book-title';
+                if (index === 2) cell.className = 'category';
+                row.appendChild(cell);
+            });
+            const stockCell = document.createElement('td');
+            const stockPill = document.createElement('span');
+            stockPill.className = `stock-pill${book.stock === 0 ? ' out' : ''}`;
+            stockPill.textContent = book.stock === 0 ? 'Épuisé' : `${book.stock} ex.`;
+            stockCell.appendChild(stockPill);
+            row.appendChild(stockCell);
+            return row;
+        }
+
+        addForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            formMessage.textContent = '';
+            formMessage.className = 'form-message';
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch('/livres', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.fromEntries(new FormData(addForm))),
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Une erreur est survenue.');
+
+                booksTable.insertBefore(createBookRow(result), emptyRow);
+                const totalBooks = booksTable.querySelectorAll('.book-row').length;
+                booksCount.textContent = `${totalBooks} ouvrage${totalBooks === 1 ? '' : 's'}`;
+                addForm.reset();
+                filterBooks();
+                formMessage.textContent = 'Le livre a été ajouté à l’inventaire.';
+                formMessage.classList.add('success');
+            } catch (error) {
+                formMessage.textContent = error.message || 'Impossible de joindre le serveur.';
+                formMessage.classList.add('error');
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        filterBooks();
+    </script>
+</body>
+</html>
