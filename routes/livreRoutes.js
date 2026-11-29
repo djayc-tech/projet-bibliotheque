@@ -7,5 +7,8 @@ const { validerObjectId } = require("../middlewares/validerObjectId");
 router.get("/", controller.listerLivres);
 router.get("/:id", validerObjectId, controller.obtenirLivre);
 router.post("/", controller.creerLivre);
+router.put("/:id", validerObjectId, controller.remplacerLivre);
+router.patch("/:id", validerObjectId, controller.modifierLivre);
+router.delete("/:id", validerObjectId, controller.supprimerLivre);
 
 module.exports = router;
