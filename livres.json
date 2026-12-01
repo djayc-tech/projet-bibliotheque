@@ -5,8 +5,7 @@
         "categorie": "Roman",
         "annee": 1998,
         "langue": "FR",
-        "disponible":true,
-        "stock":2
+        "disponible":true
     },
     {
         "titre": "Computer Programming: Fundamentals for Absolute Beginners",
@@ -14,8 +13,7 @@
         "categorie": "Informatique",
         "annee": 2019,
         "langue": "ENG",
-        "disponible":true,
-        "stock":1
+        "disponible":true
     },
     {
         "titre": "Une histoire de tout, ou presque…",
@@ -23,8 +21,7 @@
         "categorie": "Sciences",
         "annee": 2007,
         "langue": "FR",
-        "disponible":true,
-        "stock":2
+        "disponible":true
     },
     {
         "titre": "Harry Potter et la coupe de feu",
@@ -32,8 +29,7 @@
         "categorie": "Roman",
         "annee": 2000,
         "langue": "FR",
-        "disponible":false,
-        "stock":0
+        "disponible":false
     },
     {
         "titre": "Harry Potter et l'ordre du phénix",
@@ -41,8 +37,7 @@
         "categorie": "Roman",
         "annee": 2003,
         "langue": "FR",
-        "disponible":false,
-        "stock":0
+        "disponible":false
     },
     {
         "titre": "L'Univers élégant",
@@ -50,8 +45,7 @@
         "categorie": "Sciences",
         "annee": 1999,
         "langue": "FR",
-        "disponible":true,
-        "stock":5
+        "disponible":true
     },
     {
         "titre": "Une histoire africaine de l'Afrique : de l'aube de l'humanité aux indépendances",
@@ -59,8 +53,7 @@
         "categorie": "Histoire",
         "annee": 2026,
         "langue": "FR",
-        "disponible":true,
-        "stock":3
+        "disponible":true
     },
     {
         "titre": "L'intelligence artificielle pour les nuls",
@@ -68,8 +61,7 @@
         "categorie": "Informatique",
         "annee": 2025,
         "langue": "FR",
-        "disponible":true,
-        "stock":10
+        "disponible":true
     },
     {
         "titre": "La grande histoire du monde",
@@ -77,8 +69,7 @@
         "categorie": "Histoire",
         "annee": 2016,
         "langue": "FR",
-        "disponible":false,
-        "stock":0
+        "disponible":false
     },
     {
         "titre": "Le grand livre animé des sciences ",
@@ -86,7 +77,6 @@
         "categorie": "Sciences",
         "annee": 2020,
         "langue": "FR",
-        "disponible":true,
-        "stock":2
+        "disponible":true
     }
 ]

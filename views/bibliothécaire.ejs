@@ -196,7 +196,7 @@
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>disponibilité</th><th>Stock</th></tr>
+                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>disponibilité</th><th></th></tr>
                         </thead>
                         <tbody id="books-table">
                             <% livres.forEach((livre) => { %>
@@ -205,8 +205,8 @@
                                     <td><%= livre.auteurs %></td>
                                     <td class="category"><%= livre.categorie %></td>
                                     <td><%= livre.annee %></td>
-                                    <td><%= livre.disponible %></td>
-                                    <td><span class="stock-pill <%= livre.stock === 0 ? 'out' : '' %>"><%= livre.stock === 0 ? 'Épuisé' : `${livre.stock} ex.` %></span></td>
+                                    <td><%= livre.disponible ? "Oui" : "Non" %></td>
+                                    <td><button type="submit">modifier</button></td>
                                 </tr>
                             <% }); %>
                             <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="5">Aucun livre ne correspond à votre recherche.</td></tr>
@@ -248,8 +248,12 @@
                                 <input class="control" id="annee" name="annee" type="number" min="1900" max="<%= new Date().getFullYear() %>" required>
                             </div>
                             <div class="field">
-                                <label for="stock">Quantité en stock</label>
-                                <input class="control" id="stock" name="stock" type="number" min="0" value="1" required>
+                                <label for="stock">Disponibilité</label>
+                                <select class="control" id="stock" name="stock" required>
+                                    <option value="" disabled selected>Choisir</option>
+                                    <option value="true">Disponible</option>
+                                    <option value="false">Indisponible</option>
+                                </select>
                             </div>
                             <div class="field">
                                 <label for="langue">Langue (code à 3 lettres, facultatif)</label>

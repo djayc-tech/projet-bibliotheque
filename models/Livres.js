@@ -19,7 +19,7 @@ const livresSchema = new mongoose.Schema({
     annee:{
         type: Number,
         required : [true,"L'année est un champ obligatoire."],
-        min: 1900
+        min: 1400
     },
     langue: {
         type: String,
@@ -29,12 +29,7 @@ const livresSchema = new mongoose.Schema({
     disponible: {
         type: Boolean,
         default: true               
-    },
-    stock:{
-        type: Number,
-        required : [true,"La quantité de stock est un champ obligatoire."],
-        min: 0
-    },
+    }
 
 },{timestamps:true});
 
