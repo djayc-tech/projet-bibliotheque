@@ -1,9 +1,9 @@
-const { Livre } = require("../models/Livre");
+const  Livre  = require("../models/Livre");
 const { verifierLivre, construireFiltre } = require("../validations/livreValidation");
 
 
 
-// GET /livres  et  GET /livres?categorie= &disponible
+
 exports.listerLivres = async (req, res, next) => {
   try {
     const resultat = construireFiltre(req.query);
@@ -17,7 +17,7 @@ exports.listerLivres = async (req, res, next) => {
   }
 };
 
-// GET /livres/:id
+
 exports.obtenirLivre = async (req, res, next) => {
   try {
     const livre = await Livre.findById(req.params.id);
@@ -30,7 +30,7 @@ exports.obtenirLivre = async (req, res, next) => {
   }
 };
 
-// POST /livres
+
 exports.creerLivre = async (req, res, next) => {
   try {
     const donnees = req.body || {};  
@@ -46,7 +46,7 @@ exports.creerLivre = async (req, res, next) => {
   }
 };
 
-// PUT /livres/:id : les 5 champs sont obligatoires
+
 exports.remplacerLivre = async (req, res, next) => {
   try {
     const donnees = req.body || {};
@@ -54,7 +54,8 @@ exports.remplacerLivre = async (req, res, next) => {
     if (erreurs.length > 0) {
       return res.status(400).json({ erreur: "Données invalides", details: erreurs });
     }
-    // On écrit seulement les champs modifiables : _id ne change jamais
+   
+
     const { titre, auteur, categorie, annee, disponible } = donnees;
     const livre = await Livre.findByIdAndUpdate(
       req.params.id,
@@ -70,7 +71,7 @@ exports.remplacerLivre = async (req, res, next) => {
   }
 };
 
-// PATCH /livres/:id : seulement les champs envoyés
+
 exports.modifierLivre = async (req, res, next) => {
   try {
     const donnees = req.body || {};
@@ -79,7 +80,7 @@ exports.modifierLivre = async (req, res, next) => {
       return res.status(400).json({ erreur: "Données invalides", details: erreurs });
     }
 
-    // On copie seulement les champs modifiables reçus (jamais _id)
+   
     const modifications = {};
     if (donnees.titre !== undefined) {
       modifications.titre = donnees.titre;
@@ -111,7 +112,7 @@ exports.modifierLivre = async (req, res, next) => {
   }
 };
 
-// DELETE /livres/:id
+
 exports.supprimerLivre = async (req, res, next) => {
   try {
     const livre = await Livre.findByIdAndDelete(req.params.id);
