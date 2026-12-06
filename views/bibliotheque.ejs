@@ -405,10 +405,12 @@
         categoryFilter.addEventListener('change', filterBooks);
         dispoFilter.addEventListener('change', filterBooks);
 
-        booksTable.addEventListener('click', (event) => {
+        booksTable.addEventListener('click', async (event) => {
             const modifButton = event.target.closest('.modif-button');
-            if (!modifButton) return;
+            const deleteButton = event.target.closest('.delete-button')
+            if (!modifButton && !deleteButton) return;
 
+            if(modifButton){
             const row = modifButton.closest('.book-row');
             const cells = row.querySelectorAll('td');
             selectedBookId = row.dataset.id;
@@ -421,6 +423,46 @@
             selectionMessage.hidden = true;
             selectionMessage.textContent = '';
             activatePanel('modif');
+            }
+
+            if(deleteButton){
+                const confirmation = confirm("Êtes-vous sûr(e) de vouloir supprimer définitivement ce livre de l'inventaire?")
+                if(confirmation){
+
+                    const deleteLine = deleteButton.closest('.book-row');
+                    const bookId = deleteLine.dataset.id;
+                    selectionMessage.textContent = '';
+                    selectionMessage.className = 'form-message';
+                    selectionMessage.hidden = false;
+                    deleteButton.disabled = true;
+                    
+                    try {
+                        const response = await fetch(`/livres/${bookId}`, {
+                            method: 'DELETE'
+                        });
+                        const result = await response.json();
+                        if (!response.ok) {
+                            throw new Error(result.details ? result.details.join(' · ') : (result.erreur || 'Une erreur est survenue.'));
+                        }
+                        
+                        deleteLine.remove()
+
+                        filterBooks();
+                        const totalBooks = booksTable.querySelectorAll('.book-row').length;
+                        booksCount.textContent = `${totalBooks} ouvrage${totalBooks === 1 ? '' : 's'}`;
+
+                        selectionMessage.textContent = 'Le livre a été supprimé.';
+                        selectionMessage.classList.add('success');
+                        if(selectedBookId === bookId) selectedBookId ='';
+                    } catch (error) {
+                        selectionMessage.textContent = error.message || 'Impossible de joindre le serveur.';
+                        selectionMessage.classList.add('error');
+                    } finally {
+                        deleteButton.disabled = false;
+                    }
+                }
+
+            }
         });
 
        function createBookRow(book) {
