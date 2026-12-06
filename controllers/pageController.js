@@ -1,5 +1,6 @@
 const Livre = require("../models/Livre");
-const CATEGORIES = ["roman", "informatique", "sciences", "histoire"];
+const categories = ["Roman", "Informatique", "Sciences", "Histoire"];
+const langues = require("../langues.json")
 const { verifierLivre, construireFiltre } = require("../validations/livreValidation");
 
 // ---------- Pages EJS : /bibliotheque ----------
@@ -10,7 +11,9 @@ exports.afficherBibliotheque = async (req, res, next) => {
     const livres = await Livre.find().sort({ titre: 1 });
     res.render("bibliotheque", {
       nom: "Christelle",
-      livres
+      livres,
+      langues,
+      categories
     });
   } catch (erreur) {
     next(erreur);

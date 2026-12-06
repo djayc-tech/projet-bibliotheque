@@ -1,0 +1,14 @@
+[
+  { "code": "ar", "name": "Arabe" },
+  { "code": "de", "name": "Allemand" },
+  { "code": "en", "name": "Anglais" },
+  { "code": "es", "name": "Espagnol" },
+  { "code": "fr", "name": "Français" },
+  { "code": "hi", "name": "Hindi" },
+  { "code": "it", "name": "Italien" },
+  { "code": "ja", "name": "Japonais" },
+  { "code": "ko", "name": "Coréen" },
+  { "code": "pt", "name": "Portugais" },
+  { "code": "ru", "name": "Russe" },
+  { "code": "zh", "name": "Chinois" }
+]

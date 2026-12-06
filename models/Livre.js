@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const CATEGORIES = ["roman", "informatique", "sciences", "histoire"];
+const CATEGORIES = ["Roman","Informatique","Sciences","Histoire"];
 
 const livresSchema = new mongoose.Schema({
     titre:{
@@ -17,7 +17,7 @@ const livresSchema = new mongoose.Schema({
     categorie:{
         type: String,
         required:[true,"la catégorie est un champ obligatoire."],
-        enum:["roman","informatique","sciences","histoire"]
+        enum:CATEGORIES
     },
     annee: {type: Number,
       required: [true, "L'année est obligatoire"],

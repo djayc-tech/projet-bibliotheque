@@ -143,7 +143,7 @@
             <div class="brand">
                 <div class="brand-mark" aria-hidden="true">BJC</div>
                 <div>
-                    <div class="brand-name">BiblioJesshris</div>
+                    <div class="brand-name">BiblioJessChris</div>
                     <div class="brand-caption">Espace bibliothécaire</div>
                 </div>
             </div>
@@ -156,6 +156,10 @@
                 <button class="nav-link" type="button" data-panel="ajout">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
                     Ajouter un livre
+                </button>
+                <button class="nav-link" type="button" data-panel="modif" id="buttonModif">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Modifier un livre
                 </button>
             </nav>
             <p class="sidebar-note">Une bibliothèque vivante commence par un inventaire bien tenu.</p>
@@ -193,20 +197,23 @@
                         <option value="false">Indisponible</option>
                     </select>
                 </div>
+                <p class="form-message error" id="selection-message" role="status" aria-live="polite" hidden></p>
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>disponibilité</th><th></th></tr>
+                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>Langue d'édition</th><th>Disponible?</th><th></th></tr>
                         </thead>
                         <tbody id="books-table">
                             <% livres.forEach((livre) => { %>
-                                <tr class="book-row" data-title="<%= livre.titre.toLowerCase() %>" data-author="<%= livre.auteur.toLowerCase() %>" data-category="<%= livre.categorie %>" data-dispo="<%= livre.disponible %>">
+                                <tr class="book-row" data-id="<%= livre._id %>" data-title="<%= livre.titre.toLowerCase() %>" data-author="<%= livre.auteur.toLowerCase() %>" data-category="<%= livre.categorie %>" data-language="<%= livre.langue || '' %>" data-dispo="<%= livre.disponible %>">
                                     <td class="book-title"><%= livre.titre %></td>
                                     <td><%= livre.auteur %></td>
                                     <td class="category"><%= livre.categorie %></td>
                                     <td><%= livre.annee %></td>
+                                    <td><%= livre.langue %></td>
                                     <td><%= livre.disponible ? "Oui" : "Non" %></td>
-                                    <td><button type="submit">modifier</button></td>
+                                    <td><button type="button" class="modif-button">Modifier</button></td>
+                                    <td><button type="button" class="delete-button">Supprimer</button></td>
                                 </tr>
                             <% }); %>
                             <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="6">Aucun livre ne correspond à votre recherche.</td></tr>
@@ -237,32 +244,94 @@
                                 <label for="categorie">Catégorie</label>
                                 <select class="control" id="categorie" name="categorie" required>
                                     <option value="" disabled selected>Choisir une catégorie</option>
-                                    <option value="roman">Roman</option>
-                                    <option value="informatique">Informatique</option>
-                                    <option value="sciences">Sciences</option>
-                                    <option value="histoire">Histoire</option>
+                                    <% categories.forEach((categorie) => { %>
+                                    <option value="<%= categorie %>"><%= categorie %></option>
+                                    <% }); %>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="annee">Année de publication</label>
-                                <input class="control" id="annee" name="annee" type="number" min="1" max="<%= new Date().getFullYear() %>" required>
+                                <input class="control" id="annee" name="annee" type="number" min="1" max="<%= new Date().getFullYear() %>" required> 
                             </div>
                             <div class="field">
                                 <label for="disponible">Disponibilité</label>
                                 <select class="control" id="disponible" name="disponible" required>
                                     <option value="" disabled selected>Choisir</option>
-                                    <option value="true">Disponible</option>
-                                    <option value="false">Indisponible</option>
+                                    <option value=true>Disponible</option>
+                                    <option value=false>Indisponible</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="langue">Langue (code à 3 lettres, facultatif)</label>
-                                <input class="control" id="langue" name="langue" type="text" maxlength="3" placeholder="fra">
+                                <label for="langue">Langue (facultatif)</label>
+                                <select class="control" id="langue" name="langue">
+                                    <option value="" selected>Aucune</option>
+                                    <% langues.forEach((langue) => { %>
+                                    <option value="<%= langue.code %>"><%= langue.code %>(<%= langue.name %>)</option>
+                                    <% }); %>
+                                </select>
                             </div>
                         </div>
                         <div class="form-actions">
                             <button class="submit-button" id="submit-book" type="submit">Ajouter à l’inventaire</button>
+                            <button type="reset">Re-initialiser le formulaire</button>
                             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <section class="panel" id="panel-modif" aria-labelledby="modif-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="modif-title">Modifier un livre</h2>
+                        <p>Modifier les données d'ouvrage dans votre inventaire.</p>
+                    </div>
+                </div>
+                <div class="form-shell">
+                    <form id="modif-book-form">
+                        <div class="form-grid">
+                            <div class="field full">
+                                <label for="modif-titre">Titre</label>
+                                <input class="control" id="modif-titre" name="titre" type="text" maxlength="160" readonly>
+                            </div>
+                            <div class="field">
+                                <label for="modif-auteur">Auteur</label>
+                                <input class="control" id="modif-auteur" name="auteur" type="text" maxlength="120">
+                            </div>
+                            <div class="field">
+                                <label for="modif-categorie">Catégorie</label>
+                                <select class="control" id="modif-categorie" name="categorie">
+                                    <option value="" disabled selected>Choisir une catégorie</option>
+                                    <% categories.forEach((categorie) => { %>
+                                    <option value="<%= categorie %>"><%= categorie %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="modif-annee">Année de publication</label>
+                                <input class="control" id="modif-annee" name="annee" type="number" min="1" max="<%= new Date().getFullYear() %>"> 
+                            </div>
+                            <div class="field">
+                                <label for="modif-disponible">Disponibilité</label>
+                                <select class="control" id="modif-disponible" name="disponible">
+                                    <option value="" disabled selected>Choisir</option>
+                                    <option value=true>Disponible</option>
+                                    <option value=false>Indisponible</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="modif-langue">Langue (facultatif)</label>
+                                <select class="control" id="modif-langue" name="langue">
+                                    <option value=""  selected>Aucune</option>
+                                    <% langues.forEach((langue) => { %>
+                                    <option value="<%= langue.code %>"><%= langue.code %>(<%= langue.name %>)</option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="submit-button" id="modif-book" type="submit">Modifier l’inventaire</button>
+                            <button type="reset">Annuler</button>
+                            <p class="form-message" id="modif-form-message" role="status" aria-live="polite"></p>
                         </div>
                     </form>
                 </div>
@@ -282,17 +351,35 @@
         const addForm = document.getElementById('add-book-form');
         const formMessage = document.getElementById('form-message');
         const submitButton = document.getElementById('submit-book');
+        const selectionMessage = document.getElementById('selection-message');
+        const modifForm = document.getElementById('modif-book-form');
+        const modifFormMessage = document.getElementById('modif-form-message');
+        const modifButton = document.getElementById('modif-book');
+        let selectedBookId = null;
+
+        function activatePanel(panelName) {
+            navButtons.forEach((item) => {
+                item.classList.toggle('active', item.dataset.panel === panelName);
+                if (item.dataset.panel === panelName) {
+                    item.setAttribute('aria-current', 'page');
+                } else {
+                    item.removeAttribute('aria-current');
+                }
+            });
+            panels.forEach((panel) => {
+                panel.classList.toggle('active', panel.id === `panel-${panelName}`);
+            });
+        }
 
         navButtons.forEach((button) => {
             button.addEventListener('click', () => {
-                navButtons.forEach((item) => {
-                    item.classList.remove('active');
-                    item.removeAttribute('aria-current');
-                });
-                panels.forEach((panel) => panel.classList.remove('active'));
-                button.classList.add('active');
-                button.setAttribute('aria-current', 'page');
-                document.getElementById(`panel-${button.dataset.panel}`).classList.add('active');
+                if (button.dataset.panel === 'modif' && !selectedBookId) {
+                    selectionMessage.textContent = 'Veuillez sélectionner un livre à modifier!';
+                    selectionMessage.hidden = false;
+                    activatePanel('inventaire');
+                    return;
+                }
+                activatePanel(button.dataset.panel);
             });
         });
 
@@ -318,21 +405,56 @@
         categoryFilter.addEventListener('change', filterBooks);
         dispoFilter.addEventListener('change', filterBooks);
 
-        function createBookRow(book) {
+        booksTable.addEventListener('click', (event) => {
+            const modifButton = event.target.closest('.modif-button');
+            if (!modifButton) return;
+
+            const row = modifButton.closest('.book-row');
+            const cells = row.querySelectorAll('td');
+            selectedBookId = row.dataset.id;
+            document.getElementById('modif-titre').value = cells[0].textContent.trim();
+            document.getElementById('modif-auteur').value = cells[1].textContent.trim();
+            document.getElementById('modif-categorie').value = row.dataset.category;
+            document.getElementById('modif-annee').value = cells[3].textContent.trim();
+            document.getElementById('modif-langue').value = row.dataset.language || '';
+            document.getElementById('modif-disponible').value = row.dataset.dispo;
+            selectionMessage.hidden = true;
+            selectionMessage.textContent = '';
+            activatePanel('modif');
+        });
+
+       function createBookRow(book) {
             const row = document.createElement('tr');
             row.className = 'book-row';
+            row.dataset.id = book._id;
             row.dataset.title = book.titre.toLocaleLowerCase('fr');
             row.dataset.author = book.auteur.toLocaleLowerCase('fr');
             row.dataset.category = book.categorie;
+            row.dataset.language = book.langue || '';
             row.dataset.dispo = String(book.disponible);
-            [book.titre, book.auteur, book.categorie, book.annee, book.disponible ? 'Oui' : 'Non'].forEach((value, index) => {
+            [book.titre, book.auteur, book.categorie, book.annee, book.langue, book.disponible ? 'Oui' : 'Non'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.textContent = value;
                 if (index === 0) cell.className = 'book-title';
                 if (index === 2) cell.className = 'category';
                 row.appendChild(cell);
             });
-            row.appendChild(document.createElement('td'));
+
+            const modifCell = document.createElement('td');
+            const modifButton = document.createElement('button');
+            modifButton.type = 'button';
+            modifButton.className = 'modif-button';
+            modifButton.textContent = 'Modifier';
+            modifCell.appendChild(modifButton);
+            row.appendChild(modifCell);
+
+            const deleteCell = document.createElement('td');
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'delete-button';
+            deleteButton.textContent = 'Supprimer';
+            deleteCell.appendChild(deleteButton);
+            row.appendChild(deleteCell);
             return row;
         }
 
@@ -346,7 +468,8 @@
                 // Un formulaire donne du texte : on convertit l'année et la disponibilité pour l'API
                 const donnees = Object.fromEntries(new FormData(addForm));
                 donnees.annee = Number(donnees.annee);
-                donnees.disponible = donnees.disponible === 'true';
+                if(donnees.disponible ==="true") donnees.disponible = true;
+                if(donnees.disponible ==="false") donnees.disponible = false;
                 const response = await fetch('/livres', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -369,6 +492,44 @@
                 formMessage.classList.add('error');
             } finally {
                 submitButton.disabled = false;
+            }
+        });
+
+        modifForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            modifFormMessage.textContent = '';
+            modifFormMessage.className = 'form-message';
+            modifButton.disabled = true;
+
+            try {
+                //conversion des données
+                const donnees = Object.fromEntries(new FormData(modifForm));
+                donnees.annee = Number(donnees.annee);
+                if(donnees.disponible ==="true") donnees.disponible = true;
+                if(donnees.disponible ==="false") donnees.disponible = false;
+                const response = await fetch(`/livres/${selectedBookId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(donnees),
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.details ? result.details.join(' · ') : (result.erreur || 'Une erreur est survenue.'));
+                }
+
+                modifForm.reset();
+                const ligne = [...booksTable.querySelectorAll(".book-row")]
+                .find((row) => row.dataset.id === selectedBookId);
+                if (ligne) {ligne.replaceWith(createBookRow(result))}
+
+                filterBooks();
+                modifFormMessage.textContent = 'Le livre a été modifié.';
+                modifFormMessage.classList.add('success');
+            } catch (error) {
+                modifFormMessage.textContent = error.message || 'Impossible de joindre le serveur.';
+                modifFormMessage.classList.add('error');
+            } finally {
+                modifButton.disabled = false;
             }
         });
 

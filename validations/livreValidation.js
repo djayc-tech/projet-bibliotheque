@@ -1,4 +1,4 @@
-const CATEGORIES = ["roman", "informatique", "sciences", "histoire"];
+const CATEGORIES = ["Roman", "Informatique", "Sciences", "Histoire"];
 
 function verifierLivre(livre, mode) {
   const erreurs = [];
