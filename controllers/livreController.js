@@ -1,14 +1,13 @@
 const  Livre  = require("../models/Livre");
 const { verifierLivre, construireFiltre } = require("../validations/livreValidation");
 
-// Doublon = même titre ET même auteur (sans tenir compte des majuscules ni des espaces autour).
-// idExclu : pour PUT/PATCH, le livre modifié ne doit pas être comparé à lui-même.
+
 async function existeDoublon(titre, auteur, idExclu) {
   const filtre = { titre: titre.trim(), auteur: auteur.trim() };
   if (idExclu) {
     filtre._id = { $ne: idExclu };
   }
-  // collation strength 2 : "harry potter" et "Harry Potter" sont considérés identiques
+  
   const livre = await Livre.findOne(filtre).collation({ locale: "fr", strength: 2 });
   return livre !== null;
 }
@@ -119,7 +118,7 @@ exports.modifierLivre = async (req, res, next) => {
       modifications.disponible = donnees.disponible;
     }
 
-    // Si le titre ou l'auteur change, on complète avec la valeur actuelle pour tester le doublon
+    
     if (modifications.titre !== undefined || modifications.auteur !== undefined) {
       const actuel = await Livre.findById(req.params.id);
       if (!actuel) {
