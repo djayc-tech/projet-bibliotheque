@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const CATEGORIES = ["Roman","Informatique","Sciences","Histoire"];
+const CATEGORIES = ["roman", "informatique", "sciences", "histoire"];
 
 const livresSchema = new mongoose.Schema({
     titre:{

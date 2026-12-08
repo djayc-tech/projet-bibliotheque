@@ -1,5 +1,5 @@
 const Livre = require("../models/Livre");
-const categories = ["Roman", "Informatique", "Sciences", "Histoire"];
+const categories = ["roman", "informatique", "sciences", "histoire"];
 const langues = require("../langues.json")
 const { verifierLivre, construireFiltre } = require("../validations/livreValidation");
 

@@ -1,6 +1,18 @@
 const  Livre  = require("../models/Livre");
 const { verifierLivre, construireFiltre } = require("../validations/livreValidation");
 
+// Doublon = même titre ET même auteur (sans tenir compte des majuscules ni des espaces autour).
+// idExclu : pour PUT/PATCH, le livre modifié ne doit pas être comparé à lui-même.
+async function existeDoublon(titre, auteur, idExclu) {
+  const filtre = { titre: titre.trim(), auteur: auteur.trim() };
+  if (idExclu) {
+    filtre._id = { $ne: idExclu };
+  }
+  // collation strength 2 : "harry potter" et "Harry Potter" sont considérés identiques
+  const livre = await Livre.findOne(filtre).collation({ locale: "fr", strength: 2 });
+  return livre !== null;
+}
+
 
 
 
@@ -39,6 +51,9 @@ exports.creerLivre = async (req, res, next) => {
       return res.status(400).json({ erreur: "Données invalides", details: erreurs });
     }
     const { titre, auteur, categorie, annee, langue, disponible } = donnees;
+    if (await existeDoublon(titre, auteur)) {
+      return res.status(409).json({ erreur: "Ce livre existe déjà (même titre et même auteur)" });
+    }
     const livre = await Livre.create({ titre, auteur, categorie, annee, langue, disponible });
     res.status(201).json(livre);
   } catch (erreur) {
@@ -57,10 +72,13 @@ exports.remplacerLivre = async (req, res, next) => {
    
 
     const { titre, auteur, categorie, annee,langue, disponible } = donnees;
+    if (await existeDoublon(titre, auteur, req.params.id)) {
+      return res.status(409).json({ erreur: "Ce livre existe déjà (même titre et même auteur)" });
+    }
     const livre = await Livre.findByIdAndUpdate(
       req.params.id,
       { titre, auteur, categorie, annee, langue, disponible },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!livre) {
       return res.status(404).json({ erreur: "Livre introuvable" });
@@ -101,10 +119,23 @@ exports.modifierLivre = async (req, res, next) => {
       modifications.disponible = donnees.disponible;
     }
 
+    // Si le titre ou l'auteur change, on complète avec la valeur actuelle pour tester le doublon
+    if (modifications.titre !== undefined || modifications.auteur !== undefined) {
+      const actuel = await Livre.findById(req.params.id);
+      if (!actuel) {
+        return res.status(404).json({ erreur: "Livre introuvable" });
+      }
+      const titreFinal = modifications.titre !== undefined ? modifications.titre : actuel.titre;
+      const auteurFinal = modifications.auteur !== undefined ? modifications.auteur : actuel.auteur;
+      if (await existeDoublon(titreFinal, auteurFinal, req.params.id)) {
+        return res.status(409).json({ erreur: "Ce livre existe déjà (même titre et même auteur)" });
+      }
+    }
+
     const livre = await Livre.findByIdAndUpdate(
       req.params.id,
       modifications,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!livre) {
       return res.status(404).json({ erreur: "Livre introuvable" });

@@ -201,7 +201,7 @@
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>Langue d'édition</th><th>Disponible?</th><th></th></tr>
+                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>Langue d'édition</th><th>Disponible?</th><th></th><th></th></tr>
                         </thead>
                         <tbody id="books-table">
                             <% livres.forEach((livre) => { %>
@@ -216,7 +216,7 @@
                                     <td><button type="button" class="delete-button">Supprimer</button></td>
                                 </tr>
                             <% }); %>
-                            <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="6">Aucun livre ne correspond à votre recherche.</td></tr>
+                            <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="8">Aucun livre ne correspond à votre recherche.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -245,7 +245,7 @@
                                 <select class="control" id="categorie" name="categorie" required>
                                     <option value="" disabled selected>Choisir une catégorie</option>
                                     <% categories.forEach((categorie) => { %>
-                                    <option value="<%= categorie %>"><%= categorie %></option>
+                                    <option value="<%= categorie %>"><%= categorie.charAt(0).toUpperCase() + categorie.slice(1) %></option>
                                     <% }); %>
                                 </select>
                             </div>
@@ -302,7 +302,7 @@
                                 <select class="control" id="modif-categorie" name="categorie">
                                     <option value="" disabled selected>Choisir une catégorie</option>
                                     <% categories.forEach((categorie) => { %>
-                                    <option value="<%= categorie %>"><%= categorie %></option>
+                                    <option value="<%= categorie %>"><%= categorie.charAt(0).toUpperCase() + categorie.slice(1) %></option>
                                     <% }); %>
                                 </select>
                             </div>

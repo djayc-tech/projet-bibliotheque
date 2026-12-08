@@ -609,7 +609,151 @@
       ]
     },
     {
-      "name": "7. Supprimer (test 5)",
+      "name": "7. Doublons (validation)",
+      "item": [
+        {
+          "name": "POST livre déjà existant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Message doublon\", function () {",
+                  "  pm.expect(pm.response.json().erreur).to.include(\"existe déjà\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"JavaScript moderne\",\n  \"auteur\": \"Nadia Martin\",\n  \"categorie\": \"informatique\",\n  \"annee\": 2025,\n  \"disponible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/livres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST doublon (majuscules et espaces)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Message doublon\", function () {",
+                  "  pm.expect(pm.response.json().erreur).to.include(\"existe déjà\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"  javascript MODERNE \",\n  \"auteur\": \"NADIA MARTIN\",\n  \"categorie\": \"informatique\",\n  \"annee\": 2025,\n  \"disponible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/livres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH vers un livre existant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Message doublon\", function () {",
+                  "  pm.expect(pm.response.json().erreur).to.include(\"existe déjà\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Harry Potter à l'école des sorciers\",\n  \"auteur\": \"J.K. Rowling\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Supprimer (test 5)",
       "item": [
         {
           "name": "DELETE le livre",

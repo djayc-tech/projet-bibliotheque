@@ -1,14 +1,14 @@
 [
-  { "code": "ar", "name": "Arabe" },
-  { "code": "de", "name": "Allemand" },
-  { "code": "en", "name": "Anglais" },
-  { "code": "es", "name": "Espagnol" },
-  { "code": "fr", "name": "Français" },
-  { "code": "hi", "name": "Hindi" },
-  { "code": "it", "name": "Italien" },
-  { "code": "ja", "name": "Japonais" },
-  { "code": "ko", "name": "Coréen" },
-  { "code": "pt", "name": "Portugais" },
-  { "code": "ru", "name": "Russe" },
-  { "code": "zh", "name": "Chinois" }
+  { "code": "AR", "name": "Arabe" },
+  { "code": "DE", "name": "Allemand" },
+  { "code": "EN", "name": "Anglais" },
+  { "code": "ES", "name": "Espagnol" },
+  { "code": "FR", "name": "Français" },
+  { "code": "HI", "name": "Hindi" },
+  { "code": "IT", "name": "Italien" },
+  { "code": "JA", "name": "Japonais" },
+  { "code": "KO", "name": "Coréen" },
+  { "code": "PT", "name": "Portugais" },
+  { "code": "RU", "name": "Russe" },
+  { "code": "ZH", "name": "Chinois" }
 ]
