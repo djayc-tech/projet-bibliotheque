@@ -7,8 +7,9 @@ function verifierLivre(livre, mode) {
         livre.auteur === undefined &&
         livre.categorie === undefined &&
         livre.annee === undefined &&
-        livre.disponible === undefined) {
-      erreurs.push("Envoyez au moins un champ : titre, auteur, categorie, annee ou disponible");
+        livre.disponible === undefined &&
+        livre.description === undefined) {
+      erreurs.push("Envoyez au moins un champ : titre, auteur, categorie, annee, disponible ou description");
       return erreurs;
     }
   }
@@ -37,7 +38,7 @@ function verifierLivre(livre, mode) {
       erreurs.push("La catégorie est obligatoire");
     }
   } else if (!CATEGORIES.includes(livre.categorie)) {
-    erreurs.push("La catégorie doit être roman, informatique, sciences ou histoire");
+    erreurs.push("La catégorie doit être Roman, Informatique, Sciences ou Histoire");
   }
 
  
@@ -56,6 +57,14 @@ function verifierLivre(livre, mode) {
     }
   } else if (typeof livre.disponible !== "boolean") {
     erreurs.push("La disponibilité doit être true ou false");
+  }
+
+  if (livre.description !== undefined) {
+    if (typeof livre.description !== "string") {
+      erreurs.push("La description doit être une chaîne de caractères");
+    } else if (livre.description.length > 255) {
+      erreurs.push("La description ne doit pas dépasser 255 caractères");
+    }
   }
 
   return erreurs;

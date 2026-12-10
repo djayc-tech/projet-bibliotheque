@@ -1,12 +1,12 @@
 [
-  {"titre": "Harry Potter à l'école des sorciers", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 1998, "langue": "FR", "disponible": true, "stock": 2},
-  {"titre": "Computer Programming: Fundamentals for Absolute Beginners", "auteur": "Alexander Bell", "categorie": "informatique", "annee": 2019, "langue": "ENG", "disponible": true, "stock": 1},
-  {"titre": "Une histoire de tout, ou presque…", "auteur": "Bill Bryson", "categorie": "sciences", "annee": 2007, "langue": "FR", "disponible": true, "stock": 2},
-  {"titre": "Harry Potter et la coupe de feu", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 2000, "langue": "FR", "disponible": false, "stock": 0},
-  {"titre": "Harry Potter et l'ordre du phénix", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 2003, "langue": "FR", "disponible": false, "stock": 0},
-  {"titre": "L'Univers élégant", "auteur": "Brian Greene", "categorie": "sciences", "annee": 1999, "langue": "FR", "disponible": true, "stock": 5},
-  {"titre": "Une histoire africaine de l'Afrique : de l'aube de l'humanité aux indépendances", "auteur": "Zeinab Badawi", "categorie": "histoire", "annee": 2026, "langue": "FR", "disponible": true, "stock": 3},
-  {"titre": "L'intelligence artificielle pour les nuls", "auteur": "Stephanie Diamond, Luca Massaron, John Paul Mueller", "categorie": "informatique", "annee": 2025, "langue": "FR", "disponible": true, "stock": 10},
-  {"titre": "La grande histoire du monde", "auteur": "François Reynaert", "categorie": "histoire", "annee": 2016, "langue": "FR", "disponible": false, "stock": 0},
-  {"titre": "Le grand livre animé des sciences", "auteur": "David Marchand, Guillaume Prévôt et Cléo Germain", "categorie": "sciences", "annee": 2020, "langue": "FR", "disponible": true, "stock": 2}
+  {"titre": "Harry Potter à l'école des sorciers", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 1998, "langue": "FR", "disponible": true},
+  {"titre": "Computer Programming: Fundamentals for Absolute Beginners", "auteur": "Alexander Bell", "categorie": "informatique", "annee": 2019, "langue": "ENG", "disponible": true},
+  {"titre": "Une histoire de tout, ou presque…", "auteur": "Bill Bryson", "categorie": "sciences", "annee": 2007, "langue": "FR", "disponible": true},
+  {"titre": "Harry Potter et la coupe de feu", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 2000, "langue": "FR", "disponible": false},
+  {"titre": "Harry Potter et l'ordre du phénix", "auteur": "J.K. Rowling", "categorie": "roman", "annee": 2003, "langue": "FR", "disponible": false},
+  {"titre": "L'Univers élégant", "auteur": "Brian Greene", "categorie": "sciences", "annee": 1999, "langue": "FR", "disponible": true},
+  {"titre": "Une histoire africaine de l'Afrique : de l'aube de l'humanité aux indépendances", "auteur": "Zeinab Badawi", "categorie": "histoire", "annee": 2026, "langue": "FR", "disponible": true},
+  {"titre": "L'intelligence artificielle pour les nuls", "auteur": "Stephanie Diamond, Luca Massaron, John Paul Mueller", "categorie": "informatique", "annee": 2025, "langue": "FR", "disponible": true},
+  {"titre": "La grande histoire du monde", "auteur": "François Reynaert", "categorie": "histoire", "annee": 2016, "langue": "FR", "disponible": false},
+  {"titre": "Le grand livre animé des sciences", "auteur": "David Marchand, Guillaume Prévôt et Cléo Germain", "categorie": "sciences", "annee": 2020, "langue": "FR", "disponible": true}
 ]

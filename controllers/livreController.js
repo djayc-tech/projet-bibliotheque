@@ -49,11 +49,11 @@ exports.creerLivre = async (req, res, next) => {
     if (erreurs.length > 0) {
       return res.status(400).json({ erreur: "Données invalides", details: erreurs });
     }
-    const { titre, auteur, categorie, annee, langue, disponible } = donnees;
+    const { titre, auteur, categorie, annee, langue, disponible, description } = donnees;
     if (await existeDoublon(titre, auteur)) {
       return res.status(409).json({ erreur: "Ce livre existe déjà (même titre et même auteur)" });
     }
-    const livre = await Livre.create({ titre, auteur, categorie, annee, langue, disponible });
+    const livre = await Livre.create({ titre, auteur, categorie, annee, langue, disponible, description });
     res.status(201).json(livre);
   } catch (erreur) {
     next(erreur);
@@ -70,13 +70,13 @@ exports.remplacerLivre = async (req, res, next) => {
     }
    
 
-    const { titre, auteur, categorie, annee,langue, disponible } = donnees;
+    const { titre, auteur, categorie, annee, langue, disponible, description } = donnees;
     if (await existeDoublon(titre, auteur, req.params.id)) {
       return res.status(409).json({ erreur: "Ce livre existe déjà (même titre et même auteur)" });
     }
     const livre = await Livre.findByIdAndUpdate(
       req.params.id,
-      { titre, auteur, categorie, annee, langue, disponible },
+      { titre, auteur, categorie, annee, langue, disponible, description },
       { returnDocument: "after", runValidators: true }
     );
     if (!livre) {
@@ -116,6 +116,9 @@ exports.modifierLivre = async (req, res, next) => {
     }
     if (donnees.disponible !== undefined) {
       modifications.disponible = donnees.disponible;
+    }
+    if (donnees.description !== undefined) {
+      modifications.description = donnees.description;
     }
 
     

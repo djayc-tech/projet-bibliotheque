@@ -25,12 +25,16 @@ const livresSchema = new mongoose.Schema({
 
     langue: {
         type: String,
-        minlength:2,
         maxlength: 3
     },
     disponible: {
         type: Boolean,
         default: true               
+    },
+    description: {
+        type: String,
+        maxlength: 255,
+        default: "Synopsis du livre indisponible"
     }
 
 },{timestamps:true});

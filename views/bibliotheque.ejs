@@ -84,6 +84,22 @@
         .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
         .count-chip { padding: 8px 11px; border-radius: 5px; color: var(--forest); background: var(--mint); font-size: 12px; font-weight: 700; white-space: nowrap; }
         .filters { display: flex; gap: 10px; margin-bottom: 14px; }
+        .inventory-layout{
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 20px;
+            align-items: start;
+        }
+        .details-card{
+            padding: 20px;
+            border:1px solid var(--line);
+            border-radius: 7px;
+            background: var(--surface);
+        }
+        .details-card p{
+            line-height: 1.5;
+        }
+
         .control {
             min-height: 42px;
             padding: 0 12px;
@@ -134,6 +150,11 @@
             .form-grid { grid-template-columns: 1fr; }
             .field.full { grid-column: auto; }
             .section-heading { align-items: start; }
+        }
+        @media(max-width: 1100px){
+            .inventory-layout{
+                grid-template-columns: 1fr;;
+            }
         }
     </style>
 </head>
@@ -198,27 +219,40 @@
                     </select>
                 </div>
                 <p class="form-message error" id="selection-message" role="status" aria-live="polite" hidden></p>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>Langue d'édition</th><th>Disponible?</th><th></th><th></th></tr>
-                        </thead>
-                        <tbody id="books-table">
-                            <% livres.forEach((livre) => { %>
-                                <tr class="book-row" data-id="<%= livre._id %>" data-title="<%= livre.titre.toLowerCase() %>" data-author="<%= livre.auteur.toLowerCase() %>" data-category="<%= livre.categorie %>" data-language="<%= livre.langue || '' %>" data-dispo="<%= livre.disponible %>">
-                                    <td class="book-title"><%= livre.titre %></td>
-                                    <td><%= livre.auteur %></td>
-                                    <td class="category"><%= livre.categorie %></td>
-                                    <td><%= livre.annee %></td>
-                                    <td><%= livre.langue %></td>
-                                    <td><%= livre.disponible ? "Oui" : "Non" %></td>
-                                    <td><button type="button" class="modif-button">Modifier</button></td>
-                                    <td><button type="button" class="delete-button">Supprimer</button></td>
-                                </tr>
-                            <% }); %>
-                            <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="8">Aucun livre ne correspond à votre recherche.</td></tr>
-                        </tbody>
-                    </table>
+                <div class="inventory-layout">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Titre</th><th>Auteur(s)</th><th>Catégorie</th><th>Année</th><th>Langue d'édition</th><th>Disponible?</th><th></th><th></th></tr>
+                            </thead>
+                            <tbody id="books-table">
+                                <% livres.forEach((livre) => { %>
+                                    <tr class="book-row" data-id="<%= livre._id %>" data-title="<%= livre.titre.toLowerCase() %>" data-author="<%= livre.auteur.toLowerCase() %>" data-category="<%= livre.categorie %>" data-language="<%= livre.langue || '' %>" data-dispo="<%= livre.disponible %>">
+                                        <td class="book-title"><%= livre.titre %></td>
+                                        <td><%= livre.auteur %></td>
+                                        <td class="category"><%= livre.categorie %></td>
+                                        <td><%= livre.annee %></td>
+                                        <td><%= livre.langue %></td>
+                                        <td><%= livre.disponible ? "Oui" : "Non" %></td>
+                                        <td><button type="button" class="details-button">Détails</button></td>
+                                        <td><button type="button" class="modif-button">Modifier</button></td>
+                                        <td><button type="button" class="delete-button">Supprimer</button></td>
+                                    </tr>
+                                <% }); %>
+                                <tr class="empty-row" id="empty-row" <%= livres.length ? 'hidden' : '' %>><td colspan="8">Aucun livre ne correspond à votre recherche.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <aside id="book-details" class="details-card" hidden>
+                        <h3 id="details-titre"></h3>
+                        <p><strong>Auteur :</strong> <span id="details-auteur"></span></p>
+                        <p><strong>Catégorie : <span id="details-categorie"></span></strong></p>
+                        <p><strong>Année : <span id="details-annee"></span></strong></p>
+                        <p><strong>Langue : <span id="details-langue"></span></strong></p>
+                        <p><strong>Description :</strong></p>
+                        <p id="details-description"></p>
+                        <button id="dismiss-button">Fermer</button>
+                    </aside>
                 </div>
             </section>
 
@@ -237,7 +271,7 @@
                                 <input class="control" id="titre" name="titre" type="text" maxlength="160" required>
                             </div>
                             <div class="field">
-                                <label for="auteur">Auteur</label>
+                                <label for="auteur">Auteur(s)</label>
                                 <input class="control" id="auteur" name="auteur" type="text" maxlength="120" required>
                             </div>
                             <div class="field">
@@ -270,6 +304,10 @@
                                     <% }); %>
                                 </select>
                             </div>
+                            <div class="field full">
+                                <label for="description">Synopsis (facultatif)</label>
+                                <textarea class="control" id="description" name="description" maxlength="255" placeholder="Ajoutez une description de l'ouvrage"></textarea>
+                            </div>
                         </div>
                         <div class="form-actions">
                             <button class="submit-button" id="submit-book" type="submit">Ajouter à l’inventaire</button>
@@ -294,7 +332,7 @@
                                 <input class="control" id="modif-titre" name="titre" type="text" maxlength="160" readonly>
                             </div>
                             <div class="field">
-                                <label for="modif-auteur">Auteur</label>
+                                <label for="modif-auteur">Auteur(s)</label>
                                 <input class="control" id="modif-auteur" name="auteur" type="text" maxlength="120">
                             </div>
                             <div class="field">
@@ -327,10 +365,14 @@
                                     <% }); %>
                                 </select>
                             </div>
+                            <div class="field full">
+                                <label for="modif-description">Synopsis (facultatif)</label>
+                                <textarea class="control" id="modif-description" name="description" maxlength="255" placeholder="Ajoutez une description de l'ouvrage"></textarea>
+                            </div>
                         </div>
                         <div class="form-actions">
                             <button class="submit-button" id="modif-book" type="submit">Modifier l’inventaire</button>
-                            <button type="reset">Annuler</button>
+                            <button id="cancelModif-button" type="button">Annuler</button>
                             <p class="form-message" id="modif-form-message" role="status" aria-live="polite"></p>
                         </div>
                     </form>
@@ -355,6 +397,9 @@
         const modifForm = document.getElementById('modif-book-form');
         const modifFormMessage = document.getElementById('modif-form-message');
         const modifButton = document.getElementById('modif-book');
+        const detailsCard = document.getElementById('book-details')
+        const dismissButton =document.getElementById('dismiss-button')
+        const cancelModifButton =document.getElementById('cancelModif-button')
         let selectedBookId = null;
 
         function activatePanel(panelName) {
@@ -373,7 +418,7 @@
 
         navButtons.forEach((button) => {
             button.addEventListener('click', () => {
-                if (button.dataset.panel === 'modif' && !selectedBookId) {
+                if (button.dataset.panel === 'modif') {
                     selectionMessage.textContent = 'Veuillez sélectionner un livre à modifier!';
                     selectionMessage.hidden = false;
                     activatePanel('inventaire');
@@ -406,23 +451,65 @@
         dispoFilter.addEventListener('change', filterBooks);
 
         booksTable.addEventListener('click', async (event) => {
+            const detailsButton = event.target.closest('.details-button')
             const modifButton = event.target.closest('.modif-button');
             const deleteButton = event.target.closest('.delete-button')
-            if (!modifButton && !deleteButton) return;
+            if (!detailsButton && !modifButton && !deleteButton) return;
+
+            if (detailsButton){
+                const row = detailsButton.closest('.book-row');
+                selectedBookId = row.dataset.id;
+
+                try {
+                    const response = await fetch(`/livres/${selectedBookId}`, {
+                    method: 'GET'
+                });
+                    const livre = await response.json();
+                    if (!response.ok) {
+                        throw new Error(livre.erreur || 'Impossible de charger le livre.');
+                    }
+
+                    document.getElementById('details-titre').textContent = livre.titre;
+                    document.getElementById('details-auteur').textContent = livre.auteur;
+                    document.getElementById('details-categorie').textContent = livre.categorie;
+                    document.getElementById('details-annee').textContent = livre.annee;
+                    document.getElementById('details-langue').textContent = livre.langue || '';
+                    document.getElementById('details-description').textContent = 
+                    livre.description ? livre.description : 'Aucune synopsis disponible pour cet ouvrage.';
+                    
+                    detailsCard.hidden = false;
+                } catch (error) {
+                    selectionMessage.textContent = error.message || 'Impossible de charger le livre.';
+                    selectionMessage.className = 'form-message error';
+                    selectionMessage.hidden = false;
+                }
+            }
 
             if(modifButton){
-            const row = modifButton.closest('.book-row');
-            const cells = row.querySelectorAll('td');
-            selectedBookId = row.dataset.id;
-            document.getElementById('modif-titre').value = cells[0].textContent.trim();
-            document.getElementById('modif-auteur').value = cells[1].textContent.trim();
-            document.getElementById('modif-categorie').value = row.dataset.category;
-            document.getElementById('modif-annee').value = cells[3].textContent.trim();
-            document.getElementById('modif-langue').value = row.dataset.language || '';
-            document.getElementById('modif-disponible').value = row.dataset.dispo;
-            selectionMessage.hidden = true;
-            selectionMessage.textContent = '';
-            activatePanel('modif');
+                const row = modifButton.closest('.book-row');
+                selectedBookId = row.dataset.id;
+                try {
+                    const response = await fetch(`/livres/${selectedBookId}`);
+                    const livre = await response.json();
+                    if (!response.ok) {
+                        throw new Error(livre.erreur || 'Impossible de charger le livre.');
+                    }
+
+                    document.getElementById('modif-titre').value = livre.titre;
+                    document.getElementById('modif-auteur').value = livre.auteur;
+                    document.getElementById('modif-categorie').value = livre.categorie;
+                    document.getElementById('modif-annee').value = livre.annee;
+                    document.getElementById('modif-langue').value = livre.langue || '';
+                    document.getElementById('modif-disponible').value = livre.disponible;
+                    document.getElementById('modif-description').value = livre.description || '';
+                    selectionMessage.hidden = true;
+                    selectionMessage.textContent = '';
+                    activatePanel('modif');
+                } catch (error) {
+                    selectionMessage.textContent = error.message || 'Impossible de charger le livre.';
+                    selectionMessage.className = 'form-message error';
+                    selectionMessage.hidden = false;
+                }
             }
 
             if(deleteButton){
@@ -464,6 +551,25 @@
 
             }
         });
+        
+        dismissButton.addEventListener('click',()=>{ 
+            selectedBookId = null;       
+            detailsCard.hidden = true;
+        })
+
+        cancelModifButton.addEventListener('click',()=>{
+            
+            document.getElementById('modif-titre').value = '';
+            document.getElementById('modif-auteur').value = ''
+            document.getElementById('modif-categorie').value = '';
+            document.getElementById('modif-annee').value = '';
+            document.getElementById('modif-langue').value = '';
+            document.getElementById('modif-disponible').value = '';
+            document.getElementById('modif-description').value = '';
+            selectionMessage.hidden = true;
+            selectionMessage.textContent = '';
+            activatePanel('inventaire');
+        })
 
        function createBookRow(book) {
             const row = document.createElement('tr');
@@ -474,6 +580,7 @@
             row.dataset.category = book.categorie;
             row.dataset.language = book.langue || '';
             row.dataset.dispo = String(book.disponible);
+            row.dataset.description = book.description || '';
             [book.titre, book.auteur, book.categorie, book.annee, book.langue, book.disponible ? 'Oui' : 'Non'].forEach((value, index) => {
                 const cell = document.createElement('td');
                 cell.textContent = value;
@@ -481,6 +588,14 @@
                 if (index === 2) cell.className = 'category';
                 row.appendChild(cell);
             });
+
+            const detailsCell = document.createElement('td');
+            const detailsButton = document.createElement('button');
+            detailsButton.type = 'button';
+            detailsButton.className = 'details-button';
+            detailsButton.textContent = 'Détails';
+            detailsCell.appendChild(detailsButton);
+            row.appendChild(detailsCell);
 
             const modifCell = document.createElement('td');
             const modifButton = document.createElement('button');
@@ -497,6 +612,7 @@
             deleteButton.textContent = 'Supprimer';
             deleteCell.appendChild(deleteButton);
             row.appendChild(deleteCell);
+
             return row;
         }
 
