@@ -1,0 +1,13 @@
+body { background: #173a32; font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+main { width: 100%; max-width: 960px; }
+.logo { width: 80px; height: 80px; background: #efc66c; color: #173a32; border-radius: 14px 14px 14px 4px; font: 700 30px Georgia, serif; }
+h1 { font-family: Georgia, serif; }
+.btn-corail { background: #d9664f; color: #fff; }
+.btn-corail:hover { background: #c55540; color: #fff; }
+
+/* Carrousel des livres disponibles */
+#carrousel { padding: 0 48px; }
+.carousel-control-prev, .carousel-control-next { width: 40px; }
+.carte-livre { min-height: 140px; background: #f5f6f1; color: #1d2925; border-radius: 12px; }
+.carte-livre .small { color: #6d7872; }
+.badge-categorie { background: #d7eddf; color: #173a32; text-transform: capitalize; }
