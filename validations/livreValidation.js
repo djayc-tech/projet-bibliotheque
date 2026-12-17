@@ -87,8 +87,33 @@ function construireFiltre(query) {
     }
     filtre.disponible = query.disponible === "true";
   }
+  if (query.langue) {
+    if (typeof query.langue !== "string" || query.langue.length > 3) {
+      return { erreur: "Filtre langue invalide : chaîne de 1 à 3 caractères", filtre };
+    }
+    filtre.langue = query.langue;
+   }
+  if (query.annee) {
+    if (typeof Number(query.annee) !== "number" || !Number.isInteger(Number(query.annee)) || Number(query.annee) <= 0) {
+      return { erreur: "Filtre année invalide : entier positif", filtre };
+    }
+    filtre.annee = Number(query.annee);
+  }
+  if (query.auteur) {
+    if (typeof query.auteur !== "string" || query.auteur.trim() === "") {
+      return { erreur: "Filtre auteur invalide : chaîne de caractères non vide", filtre };
+    }
+    filtre.auteur = query.auteur;
+  }
+  if (query.titre) {
+    if (typeof query.titre !== "string" || query.titre.trim() === "") {
+      return { erreur: "Filtre titre invalide : chaîne de caractères non vide", filtre };
+    }
+    filtre.titre = query.titre;
+  }
 
   return { erreur: "", filtre };
+
 }
 
 module.exports = { verifierLivre, construireFiltre };

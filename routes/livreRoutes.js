@@ -3,7 +3,6 @@ const router = express.Router();
 const controller = require("../controllers/livreController");
 const { validerObjectId } = require("../middlewares/validerObjectId");
 
-
 router.get("/", controller.listerLivres);
 router.get("/:id", validerObjectId, controller.obtenirLivre);
 router.post("/", controller.creerLivre);
